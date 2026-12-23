@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍔 طلباتي | موقع طلب الطعام</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== الهيدر ===== -->
+<header class="header">
+  <div class="container header-inner">
+    <a class="logo" href="#" onclick="goHome(event)">🍔 طلباتي</a>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 ابحث عن طبق أو مطعم..." oninput="onSearch(this.value)">
+    </div>
+    <nav class="nav">
+      <button class="nav-btn" onclick="goHome(event)">🏠 الرئيسية</button>
+      <button class="nav-btn" id="ordersNavBtn" onclick="showOrders()" style="display:none">📦 طلباتي</button>
+      <button class="nav-btn" id="adminNavBtn" onclick="showAdmin()" style="display:none">🛠️ الإدارة</button>
+      <button class="nav-btn" id="authBtn" onclick="openAuth()">👤 دخول</button>
+      <button class="nav-btn" onclick="toggleDark()" id="darkBtn">🌙</button>
+      <button class="nav-btn cart-btn" onclick="toggleCart(true)">🛒 <span id="cartCount" class="badge">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== الرئيسية ===== -->
+<main class="container" id="homeView">
+  <section class="hero">
+    <h1>🍕 جوعان؟ اطلب الآن ويوصلك لباب البيت!</h1>
+    <p>أشهى الأطباق من أفضل المطاعم، مع تتبع مباشر لطلبك</p>
+    <div class="hero-offer">🔥 خصم 10٪ بكود: <b>FOOD10</b></div>
+  </section>
+
+  <h2 class="section-title">🍽️ التصنيفات</h2>
+  <div class="categories" id="categories"></div>
+
+  <h2 class="section-title">🏪 المطاعم المميزة</h2>
+  <div class="restaurants" id="restaurants"></div>
+
+  <h2 class="section-title">⭐ الأطباق الشهيرة</h2>
+  <div class="menu-grid" id="menuGrid"></div>
+</main>
+
+<!-- ===== عرض القائمة (مطعم/تصنيف/بحث) ===== -->
+<main class="container" id="menuView" style="display:none">
+  <button class="back-btn" onclick="goHome(event)">→ رجوع</button>
+  <h2 class="section-title" id="menuTitle">القائمة</h2>
+  <div class="menu-grid" id="menuGrid2"></div>
+</main>
+
+<!-- ===== طلباتي ===== -->
+<main class="container" id="ordersView" style="display:none">
+  <button class="back-btn" onclick="goHome(event)">→ رجوع</button>
+  <h2 class="section-title">📦 طلباتي</h2>
+  <div id="ordersList"></div>
+</main>
+
+<!-- ===== لوحة الإدارة ===== -->
+<main class="container" id="adminView" style="display:none">
+  <button class="back-btn" onclick="goHome(event)">→ رجوع</button>
+  <h2 class="section-title">🛠️ لوحة تحكم الإدارة</h2>
+  <div class="admin-tabs">
+    <button class="tab active" onclick="adminTab('foods', this)">🍕 الأطباق</button>
+    <button class="tab" onclick="adminTab('orders', this)">📦 الطلبات</button>
+  </div>
+  <div id="adminFoods" class="admin-panel">
+    <button class="primary-btn" onclick="openFoodForm()">➕ إضافة طبق جديد</button>
+    <div id="adminFoodsList" class="admin-list"></div>
+  </div>
+  <div id="adminOrders" class="admin-panel" style="display:none">
+    <div id="adminOrdersList" class="admin-list"></div>
+  </div>
+</main>
+
+<!-- ===== سلة المشتريات ===== -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart(false)"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>🛒 سلة المشتريات</h3>
+    <button class="close-btn" onclick="toggleCart(false)">✖</button>
+  </div>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-footer">
+    <div class="coupon-row">
+      <input type="text" id="couponInput" placeholder="كود الخصم">
+      <button class="small-btn" onclick="applyCoupon()">تطبيق</button>
+    </div>
+    <div id="cartTotals"></div>
+    <button class="primary-btn full" onclick="openCheckout()">💳 إتمام الطلب</button>
+  </div>
+</aside>
+
+<!-- ===== الدفع / إتمام الطلب ===== -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('checkoutModal')">✖</button>
+    <h3>💳 إتمام الطلب</h3>
+    <div class="checkout-grid">
+      <div>
+        <h4>📍 عنوان التوصيل</h4>
+        <input type="text" id="coAddress" placeholder="العنوان بالتفصيل">
+        <input type="tel" id="coPhone" placeholder="رقم الجوال">
+        <input type="text" id="coNotes" placeholder="ملاحظات التوصيل (اختياري)">
+        <h4>💳 طريقة الدفع</h4>
+        <div class="pay-methods" id="payMethods">
+          <label><input type="radio" name="pay" value="بطاقة" checked> 💳 بطاقة</label>
+          <label><input type="radio" name="pay" value="Apple Pay"> 📱 Apple Pay</label>
+          <label><input type="radio" name="pay" value="الدفع عند الاستلام"> 💵 عند الاستلام</label>
+        </div>
+      </div>
+      <div>
+        <h4>📋 ملخص الطلب</h4>
+        <div id="checkoutSummary"></div>
+      </div>
+    </div>
+    <button class="primary-btn full" onclick="placeOrder()">🚀 تأكيد الطلب والدفع</button>
+  </div>
+</div>
+
+<!-- ===== تسجيل الدخول / إنشاء حساب ===== -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal small">
+    <button class="close-btn" onclick="closeModal('authModal')">✖</button>
+    <div class="auth-tabs">
+      <button class="tab active" id="loginTab" onclick="switchAuth('login')">دخول</button>
+      <button class="tab" id="regTab" onclick="switchAuth('register')">حساب جديد</button>
+    </div>
+    <div id="loginForm">
+      <input type="email" id="loginEmail" placeholder="البريد الإلكتروني">
+      <input type="password" id="loginPass" placeholder="كلمة المرور">
+      <button class="primary-btn full" onclick="doLogin()">دخول</button>
+      <p class="hint">حساب تجريبي: user@food.com / 123456</p>
+    </div>
+    <div id="regForm" style="display:none">
+      <input type="text" id="regName" placeholder="الاسم الكامل">
+      <input type="email" id="regEmail" placeholder="البريد الإلكتروني">
+      <input type="password" id="regPass" placeholder="كلمة المرور (6+ أحرف)">
+      <input type="password" id="regPass2" placeholder="تأكيد كلمة المرور">
+      <button class="primary-btn full" onclick="doRegister()">إنشاء الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== تفاصيل الطبق + التقييمات ===== -->
+<div class="modal-overlay" id="foodModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal('foodModal')">✖</button>
+    <div id="foodDetail"></div>
+  </div>
+</div>
+
+<!-- ===== نافذة إضافة/تعديل طبق (إدارة) ===== -->
+<div class="modal-overlay" id="foodFormModal">
+  <div class="modal small">
+    <button class="close-btn" onclick="closeModal('foodFormModal')">✖</button>
+    <h3 id="foodFormTitle">➕ إضافة طبق</h3>
+    <input type="hidden" id="ffId">
+    <input type="text" id="ffName" placeholder="اسم الطبق">
+    <input type="text" id="ffEmoji" placeholder="إيموجي الطبق 🍕">
+    <input type="number" id="ffPrice" placeholder="السعر" min="1">
+    <input type="text" id="ffDesc" placeholder="الوصف">
+    <select id="ffCat"></select>
+    <button class="primary-btn full" onclick="saveFood()">💾 حفظ</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<footer class="footer">
+  <p>🍔 طلباتي — مشروع توصيل طعام تجريبي | جميع الحقوق محفوظة 2026</p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
